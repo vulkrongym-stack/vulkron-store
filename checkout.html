@@ -1,0 +1,184 @@
+﻿<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tu pedido · Vulkron Supplements</title>
+<meta name="theme-color" content="#0A0A0A">
+<link rel="icon" href="img/vulkron-mark.svg">
+<link rel="stylesheet" href="css/vulkron.css">
+<style>
+.co{display:grid;grid-template-columns:1.25fr 1fr;gap:40px;padding:40px 0 90px;align-items:start}
+.co h1{font-size:clamp(60px,8vw,120px);margin-bottom:26px}
+.box{border:1px solid var(--line);border-radius:22px;padding:26px;background:var(--ink2);margin-bottom:16px}
+.box h2{font-family:"Bebas Neue";font-weight:400;font-size:32px;letter-spacing:.03em;margin-bottom:16px;display:flex;align-items:center;gap:12px}
+.box h2 i{font-style:normal;width:30px;height:30px;border-radius:50%;background:var(--red);display:grid;place-items:center;font-size:18px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt{border:1px solid var(--line2);border-radius:16px;padding:16px;text-align:left;transition:all .3s;display:grid;gap:4px}
+.opt.on{border-color:var(--red);background:rgba(240,4,27,.08)}
+.opt b{font-family:"Bebas Neue";font-weight:400;font-size:26px;letter-spacing:.03em}
+.opt span{font-size:13px;color:var(--gray)}
+.sum{position:sticky;top:calc(var(--nav-h) + 20px)}
+.sum .ci{grid-template-columns:60px 1fr auto}
+.sum .ci .th{width:60px;height:60px}
+.promo{display:flex;gap:8px;margin:14px 0}
+.promo .inp{height:44px}
+.err{background:rgba(240,4,27,.12);border:1px solid rgba(240,4,27,.5);color:#ffb3ba;padding:12px 14px;border-radius:12px;font-size:14px;margin-bottom:12px;display:none}
+.ok{color:#4ade80;font-size:12px}
+.note{font-size:12px;color:var(--gray);margin-top:10px;line-height:1.6}
+.done{min-height:60vh;display:grid;place-items:center;text-align:center;padding:40px 0 90px}
+.done .mk svg{width:110px;margin:0 auto 22px}.done h1{font-size:clamp(64px,10vw,150px)}
+.done .folio{font-family:"Bebas Neue";font-size:44px;letter-spacing:.08em;color:var(--red)}
+.done pre{white-space:pre-wrap;text-align:left;font:300 14px/1.6 Inter;background:var(--ink2);border:1px solid var(--line);border-radius:18px;padding:22px;max-width:560px;margin:22px auto}
+.done .btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+@media (max-width:900px){.co{grid-template-columns:1fr}.sum{position:relative;top:0}.g2,.opts{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="wrap" id="main"><div class="co">
+  <form id="form" novalidate>
+    <h1 class="disp">Finaliza tu<br><span class="red">pedido</span></h1>
+    <div class="box"><h2><i>1</i>Tus datos</h2>
+      <div class="g2"><div class="field"><label for="name">Nombre completo</label><input class="inp" id="name" autocomplete="name" required></div>
+      <div class="field"><label for="phone">WhatsApp / teléfono</label><input class="inp" id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="10 dígitos" required></div></div>
+      <div class="field" style="margin-top:14px"><label for="email">Correo (opcional)</label><input class="inp" id="email" type="email" autocomplete="email"></div>
+    </div>
+    <div class="box"><h2><i>2</i>Entrega</h2>
+      <div class="opts" id="delivery">
+        <button type="button" class="opt on" data-d="recoleccion"><b>Recoger en el gym</b><span id="pickTxt"></span></button>
+        <button type="button" class="opt" data-d="domicilio"><b>A domicilio</b><span id="delTxt"></span></button>
+      </div>
+      <div class="field" id="addrBox" style="margin-top:14px;display:none"><label for="addr">Dirección de entrega</label><textarea class="inp" id="addr" placeholder="Calle, número, colonia, código postal y referencias"></textarea></div>
+    </div>
+    <div class="box"><h2><i>3</i>Precio</h2>
+      <div class="opts" id="pmode">
+        <button type="button" class="opt" data-m="publico"><b>Público</b><span>Precio regular de tienda</span></button>
+        <button type="button" class="opt" data-m="socio"><b id="memLbl">Socio Vulkron</b><span>Precio especial para socios del gym</span></button>
+      </div>
+      <div class="field" style="margin-top:14px"><label for="notes">Notas (sabor, horario, etc.)</label><textarea class="inp" id="notes" placeholder="Ej. Sabor chocolate, entregar después de las 6 pm"></textarea></div>
+      <p class="note">Pago al recibir o al recoger (efectivo o transferencia). Pronto: pago en línea.</p>
+    </div>
+  </form>
+  <aside class="sum"><div class="box">
+    <h2>Resumen</h2>
+    <div id="items"></div>
+    <div class="promo"><input class="inp" id="code" placeholder="Código de descuento" autocomplete="off"><button class="cta ghost" type="button" id="applyCode">Aplicar</button></div>
+    <div id="codeMsg" class="note" style="margin:-6px 0 10px"></div>
+    <div class="tot sm"><span>Subtotal</span><span id="sSub"></span></div>
+    <div class="tot sm" id="sPromoRow" style="display:none"><span id="sPromoName"></span><span id="sPromo"></span></div>
+    <div class="tot sm"><span>Envío</span><span id="sShip"></span></div>
+    <div class="tot" style="margin:10px 0 18px"><span>Total</span><b id="sTotal"></b></div>
+    <div class="err" id="err"></div>
+    <button class="cta big" id="send" type="button" style="width:100%;justify-content:center">Enviar pedido por WhatsApp</button>
+    <p class="note">Tu pedido se arma con un folio y lo envías por WhatsApp con un toque. Te confirmamos existencias y entrega por ese medio.</p>
+  </div></aside>
+</div></main>
+<div id="foot"></div>
+<script src="js/store.js"></script>
+<script>
+(async () => {
+  const { $, $$, esc, fmt } = VK;
+  const C = await VK.load();
+  VK.mountChrome({ announce: false });
+  $('#send').innerHTML = `<span style="width:20px;height:20px;display:inline-grid;fill:#fff">${VK.icon.wa}</span> Enviar pedido por WhatsApp`;
+  const st = C.settings;
+  $('#pickTxt').textContent = `${st.pickup_place} · Sin costo. ${st.pickup_hours}`;
+  $('#delTxt').textContent = `${st.delivery_fee ? fmt(st.delivery_fee) : 'Sin costo'}${st.free_delivery_min ? ' · Gratis desde ' + fmt(st.free_delivery_min) : ''}`;
+  $('#memLbl').textContent = st.member_label;
+  const saved = JSON.parse(LSx.getItem('vk_customer') || '{}');
+  ['name', 'phone', 'email', 'addr'].forEach(k => { if (saved[k]) $('#' + k).value = saved[k]; });
+  let delivery = saved.delivery || 'recoleccion', code = '';
+  const setDelivery = d => { delivery = d; $$('#delivery .opt').forEach(b => b.classList.toggle('on', b.dataset.d === d)); $('#addrBox').style.display = d === 'domicilio' ? '' : 'none'; quote(); };
+  $$('#delivery .opt').forEach(b => b.onclick = () => setDelivery(b.dataset.d));
+  $$('#pmode .opt').forEach(b => b.onclick = () => VK.setMode(b.dataset.m));
+  const syncMode = () => $$('#pmode .opt').forEach(b => b.classList.toggle('on', b.dataset.m === VK.state.mode));
+  syncMode();
+  document.addEventListener('vk:mode', () => { syncMode(); quote(); });
+  document.addEventListener('vk:cart', quote);
+  $('#applyCode').onclick = () => { code = $('#code').value.trim(); quote(); };
+
+  const money = n => Math.round(n * 100) / 100;
+  // mismo cálculo que el servidor de la tienda completa
+  function calc() {
+    const lines = [], errors = [];
+    for (const it of VK.state.cart) {
+      const p = C.byId.get(it.id); if (!p) continue;
+      if (VK.ask(p)) { errors.push(p.name + ': precio por confirmar, pídelo por WhatsApp.'); continue; }
+      if (p.stock < it.qty) errors.push(p.name + ': solo hay ' + p.stock + ' en existencia.');
+      const unit = VK.unit(p);
+      lines.push({ product_id: p.id, name: p.name, image: p.image, qty: it.qty, unit_price: unit, line_total: money(unit * it.qty) });
+    }
+    const subtotal = money(lines.reduce((a, l) => a + l.line_total, 0)), count = lines.reduce((a, l) => a + l.qty, 0);
+    let best = null, code_status = null; const cd = code.trim().toUpperCase();
+    for (const pr of C.promotions) {
+      const isCode = pr.code && pr.code.toUpperCase() === cd;
+      if (!pr.automatic && !isCode) continue;
+      const ok = count >= (pr.min_items || 0) && subtotal >= (pr.min_total || 0);
+      if (isCode) code_status = ok ? 'ok' : 'El código requiere ' + (pr.min_items ? pr.min_items + ' productos' : 'una compra mínima de ' + fmt(pr.min_total)) + '.';
+      if (!ok) continue;
+      const amount = money(pr.type === 'fixed' ? Math.min(pr.value, subtotal) : Math.round(subtotal * pr.value / 100));
+      if (!best || amount > best.amount) best = { name: pr.name, amount };
+    }
+    if (cd && !code_status) code_status = 'Código no válido o vencido.';
+    const after = subtotal - (best?.amount || 0);
+    const delivery_fee = delivery === 'domicilio' && lines.length && !(st.free_delivery_min && after >= st.free_delivery_min) ? st.delivery_fee : 0;
+    return { lines, count, subtotal, promo: best, discount: best?.amount || 0, delivery_type: delivery, delivery_fee, total: money(after + delivery_fee), code_status, errors };
+  }
+  function quote() {
+    if (!VK.state.cart.length) {
+      $('#items').innerHTML = `<div class="empty"><div class="disp">Carrito vacío</div><a class="cta" href="index.html" style="margin-top:14px">Ir a la tienda</a></div>`;
+      ['sSub', 'sShip', 'sTotal'].forEach(id => $('#' + id).textContent = fmt(0)); $('#send').disabled = true; return;
+    }
+    const q = calc();
+    $('#items').innerHTML = q.lines.map(l => `<div class="ci"><div class="th">${l.image ? `<img src="${l.image}" alt="">` : VK.mark()}</div>
+      <div><h4>${esc(l.name)}</h4><div class="pr">${fmt(l.unit_price)} c/u</div><button class="rm" data-rm="${l.product_id}">Quitar</button></div>
+      <div style="display:grid;justify-items:end;gap:6px"><div class="qty"><button data-dq="${l.product_id}" aria-label="Menos">−</button><span>${l.qty}</span><button data-iq="${l.product_id}" aria-label="Más">+</button></div><b style="font-weight:500;font-size:14px">${fmt(l.line_total)}</b></div></div>`).join('');
+    $('#sSub').textContent = fmt(q.subtotal);
+    $('#sPromoRow').style.display = q.promo ? '' : 'none';
+    if (q.promo) { $('#sPromoName').textContent = q.promo.name; $('#sPromo').textContent = '−' + fmt(q.discount); }
+    $('#sShip').textContent = delivery === 'domicilio' ? (q.delivery_fee ? fmt(q.delivery_fee) : 'Gratis') : 'Recolección · gratis';
+    $('#sTotal').textContent = fmt(q.total);
+    $('#codeMsg').innerHTML = code ? (q.code_status === 'ok' ? (q.promo && q.promo.name.toUpperCase().includes(code.toUpperCase()) ? '<span class="ok">Código aplicado.</span>' : 'Código válido; se aplicó la promoción que más te conviene.') : esc(q.code_status)) : '';
+    $('#err').style.display = q.errors.length ? 'block' : 'none'; $('#err').textContent = q.errors.join(' ');
+    $('#send').disabled = !!q.errors.length;
+  }
+  setDelivery(delivery);
+
+  $('#send').onclick = () => {
+    const name = $('#name').value.trim(), phone = $('#phone').value.replace(/[^\d+]/g, ''), email = $('#email').value.trim();
+    const address = $('#addr').value.trim(), notes = $('#notes').value.trim();
+    const err = [];
+    if (name.length < 2) err.push('Escribe tu nombre.');
+    if (phone.replace(/\D/g, '').length < 10) err.push('Escribe un teléfono de 10 dígitos.');
+    if (delivery === 'domicilio' && address.length < 8) err.push('Escribe la dirección de entrega.');
+    const q = calc();
+    if (q.errors.length) err.push(...q.errors);
+    if (!q.lines.length) err.push('Tu carrito está vacío.');
+    if (err.length) { $('#err').textContent = err.join(' '); $('#err').style.display = 'block'; return; }
+    LSx.setItem('vk_customer', JSON.stringify({ name, phone, email, addr: address, delivery }));
+    const d = new Date(), rnd = Math.random().toString(16).slice(2, 6).toUpperCase();
+    const folio = 'VK-' + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0') + '-' + rnd;
+    const L = ['*NUEVO PEDIDO ' + folio + '* — ' + st.store_name, ''];
+    for (const l of q.lines) L.push('• ' + l.qty + ' x ' + l.name + ' — ' + fmt(l.line_total));
+    L.push('', 'Precio: ' + (VK.state.mode === 'socio' ? st.member_label : 'Público'), 'Subtotal: ' + fmt(q.subtotal));
+    if (q.discount) L.push('Descuento (' + q.promo.name + '): -' + fmt(q.discount));
+    if (delivery === 'domicilio') L.push('Envío: ' + (q.delivery_fee ? fmt(q.delivery_fee) : 'GRATIS'));
+    L.push('*TOTAL: ' + fmt(q.total) + ' ' + st.currency + '*', '', 'Cliente: ' + name, 'Tel: ' + phone);
+    if (email) L.push('Correo: ' + email);
+    L.push(delivery === 'domicilio' ? 'Entrega a domicilio: ' + address : 'Recolección en ' + st.pickup_place);
+    if (notes) L.push('Notas: ' + notes);
+    const text = L.join('\n'), url = VK.waLink(text);
+    $('#main').innerHTML = `<div class="done"><div><div class="mk">${VK.mark()}</div><span class="lbl">Último paso</span>
+      <h1 class="disp">¡Casi listo!</h1><div class="folio">Folio ${esc(folio)}</div>
+      <p class="muted" style="margin-top:12px">Toca el botón para enviar tu pedido por WhatsApp. Te confirmamos existencias y entrega.</p>
+      <pre>${esc(text.replace(/\*/g, ''))}</pre>
+      <div class="btns"><a class="cta big" id="waGo" href="${url}" target="_blank" rel="noopener">Enviar por WhatsApp</a><a class="cta big ghost" href="index.html">Seguir comprando</a></div>
+      <p class="note">Si WhatsApp no se abre, escríbenos al ${esc(st.whatsapp.replace(/^52/, '').replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3'))} con tu folio.</p></div></div>`;
+    $('#waGo').addEventListener('click', () => VK.clearCart());
+    scrollTo(0, 0);
+  };
+})();
+</script>
+</body>
+</html>

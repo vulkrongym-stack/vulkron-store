@@ -1,0 +1,221 @@
+﻿<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Catálogo · Vulkron Supplements</title>
+<meta name="theme-color" content="#0A0A0A">
+<link rel="icon" href="img/vulkron-mark.svg">
+<link rel="stylesheet" href="css/vulkron.css">
+<style>
+/* ---------- 1 · carrusel en arco ---------- */
+.hero{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden;background:var(--flav);transition:background .1s}
+.reveal{position:absolute;left:50%;top:44%;width:10px;height:10px;border-radius:50%;transform:translate(-50%,-50%) scale(0);pointer-events:none;
+  background:radial-gradient(circle,var(--rv) 0 55%,transparent 72%)}
+.rings{position:absolute;left:50%;top:44%;width:calc(var(--u)*2200);height:calc(var(--u)*2200);transform:translate(-50%,-50%);pointer-events:none;
+  background:repeating-radial-gradient(circle,rgba(255,255,255,.09) 0,rgba(255,255,255,.015) calc(var(--u)*40),rgba(255,255,255,.09) calc(var(--u)*80));
+  -webkit-mask:radial-gradient(circle,#000 0 20%,rgba(0,0,0,.5) 32%,transparent 50%);mask:radial-gradient(circle,#000 0 20%,rgba(0,0,0,.5) 32%,transparent 50%)}
+.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:30%;background:linear-gradient(transparent,rgba(10,10,10,.85));pointer-events:none}
+.cat-h{position:absolute;z-index:6;left:calc(var(--u)*44);top:calc(var(--nav-h) + var(--u)*40);pointer-events:none}
+.cat-h .lbl{color:rgba(245,245,242,.7)}
+.cat-h h1{font-size:calc(var(--u)*120);color:transparent;-webkit-text-stroke:1.3px rgba(245,245,242,.85);margin-top:6px}
+.cat-h p{font-size:15px;color:rgba(245,245,242,.75);margin-top:8px;max-width:300px}
+.arc{position:absolute;inset:0;z-index:4;touch-action:pan-y;cursor:grab}
+.arc .it{position:absolute;left:50%;top:44%;width:calc(var(--u)*330);height:calc(var(--u)*380);margin:calc(var(--u)*-190) 0 0 calc(var(--u)*-165);
+  transition:transform .65s cubic-bezier(.25,.75,.2,1),opacity .5s,filter .5s;will-change:transform}
+.arc .it .mediabox{width:100%;height:100%;pointer-events:none}
+.arc .it .ph{width:62%}
+.arc .it.side{filter:saturate(.75) brightness(.8)}
+.arc .it.on{filter:none}
+.arc .it.on .media img{filter:drop-shadow(0 40px 40px rgba(0,0,0,.55))}
+.ctrl{position:absolute;z-index:8;left:50%;top:44%;width:calc(var(--u)*560 + 100px);transform:translate(-50%,-50%);display:flex;justify-content:space-between;pointer-events:none}
+.ctrl button{pointer-events:auto}
+.ctrl button{width:50px;height:50px;border-radius:50%;background:var(--white);color:var(--black);display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.35);transition:transform .3s var(--ease)}
+.ctrl button:hover{transform:scale(1.08)}.ctrl button:active{transform:scale(.94)}
+.ctrl button.ghost{background:rgba(255,255,255,.08);color:var(--white);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(6px)}
+.ctrl svg{width:18px;height:18px}
+.hfoot{position:absolute;z-index:8;left:0;right:0;top:calc(44% + var(--u)*280);display:grid;justify-items:center;gap:16px;pointer-events:none;padding:0 16px}
+.title{text-align:center;font-size:calc(var(--u)*96);color:var(--white);white-space:nowrap}
+.under{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;pointer-events:auto}
+.under .p{font-family:"Bebas Neue";font-size:34px;line-height:1}
+.under .p small{font-family:Inter;font-size:12px;color:rgba(245,245,242,.7);margin-left:8px;letter-spacing:.04em}
+.count{position:absolute;z-index:3;right:calc(var(--u)*40);bottom:20px;font-size:calc(var(--u)*210);color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.8);pointer-events:none;letter-spacing:-.02em}
+.auto{position:absolute;z-index:8;right:calc(var(--u)*48);top:calc(var(--nav-h) + var(--u)*60);display:flex;align-items:center;gap:9px;font-size:11px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:#fff}
+.auto i{width:28px;height:28px;border-radius:50%;border:1.3px solid rgba(255,255,255,.9);display:grid;place-items:center}
+.auto svg{width:9px;height:9px;fill:#fff}
+.auto .pl{display:none}.auto.off .pa{display:none}.auto.off .pl{display:block}
+.brandline{position:absolute;z-index:8;left:calc(var(--u)*48);bottom:56px;max-width:260px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:rgba(245,245,242,.8);line-height:1.6}
+.brandline b{display:block;font-family:"Bebas Neue";font-weight:400;font-size:30px;letter-spacing:.04em;color:#fff;text-transform:none}
+.swap{display:inline-block;position:relative;overflow:hidden;vertical-align:top;padding:.06em 0 .02em}
+.swap .ln{display:block;white-space:pre}
+.swap .ln.out{position:absolute;left:0;right:0;top:.06em}
+.swap .c{display:inline-block;will-change:transform}
+.scroll-cue{position:absolute;z-index:8;left:50%;bottom:18px;transform:translateX(-50%);font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:rgba(245,245,242,.6)}
+
+/* ---------- 2 · detalles (sección fijada) ---------- */
+.inside{position:relative;height:460vh;background:var(--flav)}
+.pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.in-dark{position:absolute;inset:0;background:#0a0a0a;opacity:0;pointer-events:none}
+.in-num{position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);font-size:calc(var(--u)*430);color:transparent;-webkit-text-stroke:1.6px rgba(255,255,255,.55);line-height:1;pointer-events:none}
+.flip{position:absolute;left:50%;top:50%;width:calc(var(--u)*360);height:calc(var(--u)*470);margin:calc(var(--u)*-235) 0 0 calc(var(--u)*-180);perspective:1400px}
+.flip .card3{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
+.flip .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center}
+.flip .face .mediabox{width:100%;height:100%}
+.flip .back{transform:rotateY(180deg);background:#0d0d0d;border:1px solid rgba(255,255,255,.14);border-radius:26px;padding:calc(var(--u)*34);align-content:center;justify-items:start;gap:10px;
+  box-shadow:0 40px 80px rgba(0,0,0,.5)}
+.flip .back .disp{font-size:calc(var(--u)*46)}
+.flip .back dl{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;width:100%;font-size:13px;margin-top:8px}
+.flip .back dt{color:var(--gray);letter-spacing:.12em;text-transform:uppercase;font-size:10px;padding-top:3px}
+.flip .back dd{font-weight:500}
+.flip .back .stripe{width:100%;height:3px;background:var(--red);margin:6px 0}
+.in-head{position:absolute;z-index:3;left:calc(var(--u)*44);top:50%;transform:translateY(-50%);font-size:calc(var(--u)*92);line-height:.92;max-width:calc(var(--u)*420)}
+.in-head .swap{display:block}
+.in-icons{position:absolute;z-index:3;right:calc(var(--u)*90);top:50%;transform:translateY(-50%);display:grid;gap:6px}
+.in-icons button{width:62px;height:62px;border-radius:50%;border:1.3px solid rgba(255,255,255,.8);display:grid;place-items:center;color:#fff;font-family:"Bebas Neue";font-size:24px;transition:background .4s,color .4s}
+.in-icons button.on{background:var(--white);color:var(--black);border-color:var(--white)}
+.in-cap{position:absolute;z-index:3;right:calc(var(--u)*44);bottom:calc(var(--u)*70);text-align:right;font-size:13px;letter-spacing:.14em;color:rgba(255,255,255,.9);line-height:1.6;text-transform:uppercase;max-width:300px}
+.storm{position:absolute;inset:0;pointer-events:none;z-index:4}
+.storm i{position:absolute;left:50%;top:50%;width:calc(var(--u)*150);height:calc(var(--u)*170);margin:calc(var(--u)*-85) 0 0 calc(var(--u)*-75);opacity:0;will-change:transform,opacity;
+  background-size:contain;background-repeat:no-repeat;background-position:center;filter:drop-shadow(0 20px 20px rgba(0,0,0,.5))}
+.progress{position:absolute;z-index:3;left:calc(var(--u)*44);bottom:calc(var(--u)*70);width:180px;height:2px;background:rgba(255,255,255,.2)}
+.progress i{position:absolute;left:0;top:0;bottom:0;background:var(--red);width:0}
+
+/* ---------- 3 · catálogo ---------- */
+.grab{position:relative;background:var(--black);padding:110px 0 80px}
+.grab h2{font-size:clamp(64px,9vw,140px);line-height:.86}
+.grab .cap{max-width:330px;color:var(--gray);font-size:15px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:34px 0 14px}
+.tools .inp{height:44px;border-radius:99px}
+.tools .search{flex:1 1 260px;max-width:380px;padding-left:44px;background:var(--ink2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%238A8987' stroke-width='2'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='m13 13 4 4'/%3E%3C/svg%3E") no-repeat 16px 50%}
+.tools select.inp{width:auto;min-width:170px;background-color:var(--ink2)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.chips button{height:36px;padding:0 16px;border-radius:99px;border:1px solid var(--line2);font-size:13px;font-weight:500;transition:all .3s}
+.chips button.on{background:var(--white);color:var(--black);border-color:var(--white)}
+.chips button span{opacity:.55;margin-left:6px;font-size:11px}
+.res{font-size:13px;color:var(--gray);margin-bottom:16px}
+.more{display:flex;justify-content:center;margin-top:34px}
+.chk{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--gray);cursor:pointer}
+.chk input{accent-color:var(--red);width:16px;height:16px}
+
+/* ---------- 4 · arma tu stack ---------- */
+.build{position:relative;background:#0d0d0d;border-top:1px solid var(--line);padding:110px 0;overflow:hidden}
+.build h2{font-size:clamp(54px,6.5vw,104px);line-height:.92;position:relative;z-index:2}
+.build h2 .box{display:inline-grid;place-items:center;background:var(--red);color:#fff;border-radius:14px;width:1.05em;height:1em;margin-right:.12em;vertical-align:-.06em;font-size:.86em}
+.glow{position:absolute;right:-10%;top:-20%;width:70vw;height:70vw;border-radius:50%;background:radial-gradient(circle,rgba(240,4,27,.22),transparent 60%);pointer-events:none}
+.thumbs{display:flex;gap:16px;margin-top:40px;position:relative;z-index:2;overflow-x:auto;padding:8px 2px 16px;scrollbar-width:thin}
+.th{width:128px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:10px}
+.th .sq{width:128px;height:128px;border-radius:16px;background:var(--ink3);border:1px solid var(--line);display:grid;place-items:center;transition:transform .35s var(--ease),border-color .3s;padding:10px}
+.th .sq .mediabox{width:100%;height:100%}
+.th:hover .sq{transform:translateY(-4px)}
+.th.sel .sq{border-color:var(--red)}
+.th b{font-weight:600;font-size:11px;letter-spacing:.04em;text-transform:uppercase;text-align:center;line-height:1.15;min-height:2.3em}
+.th .pr{font-size:12px;color:var(--gray)}
+.th .ck{width:28px;height:28px;border-radius:50%;border:1.3px solid rgba(245,245,242,.7);display:grid;place-items:center;font-weight:600;font-size:13px;transition:background .3s,color .3s}
+.th.sel .ck{background:var(--red);border-color:var(--red);color:#fff}
+.buyrow{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:26px;position:relative;z-index:2}
+.buyrow .old{color:var(--gray);text-decoration:line-through}
+.others{padding:80px 0 20px}
+.others .chips a{height:44px;padding:0 20px;border-radius:99px;border:1px solid var(--line2);display:inline-flex;align-items:center;font-family:"Bebas Neue";font-size:22px;letter-spacing:.04em;transition:all .3s}
+.others .chips a:hover{background:var(--red);border-color:var(--red)}
+
+@media (max-width:720px){
+  .hero{min-height:640px}
+  .arc .it{width:50vw;height:58vw;margin:-34vw 0 0 -25vw}
+  .hfoot{top:calc(44% + 30vw);gap:10px}
+  .under .p small{display:block;margin:4px 0 0}
+  .title{font-size:15vw}
+  .under .cta.ghost{display:none}
+  .ctrl{width:96vw}
+  .ctrl button{width:42px;height:42px}
+  .count{font-size:30vw;top:auto;bottom:4%;right:12px;opacity:.5}
+  .cat-h h1{font-size:15vw}
+  .brandline,.auto{display:none}
+  .in-head{font-size:12vw;top:calc(var(--nav-h) + 30px);transform:none;max-width:90vw}
+  .flip{width:62vw;height:80vw;margin:-30vw 0 0 -31vw}
+  .flip .back .disp{font-size:8vw}
+  .in-icons{right:auto;left:50%;top:auto;bottom:26px;transform:translateX(-50%);grid-auto-flow:column}
+  .in-icons button{width:44px;height:44px;font-size:18px}
+  .in-cap{bottom:90px;right:16px;font-size:11px}
+  .progress{display:none}
+  .in-num{font-size:70vw}
+  .th{width:100px}.th .sq{width:100px;height:100px}
+}
+</style>
+</head>
+<body class="locked">
+<div id="intro" aria-hidden="true"></div>
+
+<main id="main">
+  <!-- 1 · destacados -->
+  <section class="hero" id="destacados" aria-label="Productos destacados" tabindex="-1">
+    <div class="reveal" id="reveal"></div>
+    <div class="rings"></div>
+    <div class="cat-h"><span class="lbl">Catálogo Vulkron</span><h1 class="disp" id="catName"></h1><p id="catTag"></p></div>
+    <div class="brandline" id="brandline"></div>
+    <div class="arc" id="arc"></div>
+    <div class="ctrl">
+      <button class="ghost" id="prev" type="button" aria-label="Producto anterior"><svg viewBox="0 0 16 16"><path d="M13 8H2.5M7.4 3.4 2.8 8l4.6 4.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button id="next" type="button" aria-label="Siguiente producto"><svg viewBox="0 0 16 16"><path d="M2.5 8h10.5M8.6 3.4 13.2 8l-4.6 4.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+    <div class="hfoot"><h2 class="title disp" id="title" aria-live="polite"></h2><div class="under" id="under"></div></div>
+    <div class="count disp" id="count" aria-hidden="true"></div>
+    <button class="auto" id="auto" type="button" aria-pressed="true"><i><svg class="pa" viewBox="0 0 10 10"><rect x="1.5" y="1" width="2.4" height="8" rx=".6"/><rect x="6.1" y="1" width="2.4" height="8" rx=".6"/></svg><svg class="pl" viewBox="0 0 10 10"><path d="M2.4 1v8L9 5z"/></svg></i>Autoplay</button>
+    <div class="scroll-cue">Desliza ↓</div>
+  </section>
+
+  <!-- 2 · detalles -->
+  <section class="inside" id="detalles" aria-label="Por qué elegirlo">
+    <div class="pin">
+      <div class="in-dark" id="inDark"></div>
+      <div class="in-num disp" id="inNum" aria-hidden="true"></div>
+      <div class="flip"><div class="card3" id="card3"><div class="face front" id="front"></div><div class="face back" id="back"></div></div></div>
+      <h2 class="in-head disp" id="inHead"></h2>
+      <div class="in-icons" id="inIcons"></div>
+      <p class="in-cap" id="inCap"></p>
+      <div class="progress"><i id="prog"></i></div>
+      <div class="storm" id="storm"></div>
+    </div>
+  </section>
+
+  <!-- 3 · catálogo -->
+  <section class="grab" id="catalogo" aria-label="Catálogo">
+    <div class="wrap">
+      <div class="sec-h" style="margin-bottom:0">
+        <h2 class="disp rv"><span class="ln2"><span>Todo en</span></span><span class="ln2"><span id="grabCat" class="red"></span></span></h2>
+        <p class="cap fade" id="grabCap"></p>
+      </div>
+      <div class="tools">
+        <input class="inp search" id="q" type="search" placeholder="Buscar producto o marca" aria-label="Buscar">
+        <select class="inp" id="brand" aria-label="Marca"><option value="">Todas las marcas</option></select>
+        <select class="inp" id="sort" aria-label="Ordenar">
+          <option value="feat">Destacados</option><option value="asc">Precio: menor a mayor</option><option value="desc">Precio: mayor a menor</option>
+          <option value="name">Nombre A–Z</option><option value="new">Nuevos primero</option>
+        </select>
+        <label class="chk"><input type="checkbox" id="onlyStock"> Solo disponibles</label>
+      </div>
+      <div class="chips" id="subs"></div>
+      <div class="res" id="res"></div>
+      <div class="pgrid" id="grid"></div>
+      <div class="more"><button class="cta ghost big" id="moreBtn" type="button">Ver más productos</button></div>
+    </div>
+  </section>
+
+  <!-- 4 · arma tu stack -->
+  <section class="build" id="stack" aria-label="Arma tu stack">
+    <div class="glow"></div>
+    <div class="wrap">
+      <h2 class="disp rv"><span class="ln2"><span>Arma tu</span></span><span class="ln2"><span><span class="box">3</span>stack &amp;</span></span><span class="ln2"><span id="stackSave">ahorra</span></span></h2>
+      <p class="muted fade" style="margin-top:18px;max-width:440px" id="stackNote"></p>
+      <div class="thumbs" id="thumbs"></div>
+      <div class="buyrow"><button class="cta big" id="buy" type="button" disabled><span id="buyLabel">Elige 3 productos</span><span id="buyPrice"></span></button><span class="old" id="buyOld"></span></div>
+    </div>
+  </section>
+
+  <section class="others"><div class="wrap"><span class="lbl">Sigue explorando</span><div class="chips" id="others" style="margin-top:16px"></div></div></section>
+</main>
+<div id="foot"></div>
+
+<script src="js/store.js"></script>
+<script src="js/categoria.js"></script>
+</body>
+</html>

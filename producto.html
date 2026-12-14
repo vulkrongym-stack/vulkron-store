@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Producto · Vulkron Supplements</title>
+<meta name="theme-color" content="#0A0A0A">
+<link rel="icon" href="img/vulkron-mark.svg">
+<link rel="stylesheet" href="css/vulkron.css">
+<style>
+.pd{display:grid;grid-template-columns:1.1fr 1fr;gap:56px;padding:40px 0 80px;align-items:start}
+.stage{position:sticky;top:calc(var(--nav-h) + 20px);aspect-ratio:1/1.05;border-radius:30px;overflow:hidden;background:var(--flav);display:grid;place-items:center;transition:background .8s}
+.stage::before{content:"";position:absolute;inset:0;background:repeating-radial-gradient(circle at 50% 55%,rgba(255,255,255,.08) 0,rgba(255,255,255,.01) 30px,rgba(255,255,255,.08) 60px);-webkit-mask:radial-gradient(circle at 50% 55%,#000 0 25%,transparent 60%);mask:radial-gradient(circle at 50% 55%,#000 0 25%,transparent 60%)}
+.stage .mediabox{position:relative;width:72%;height:78%;transition:transform .2s}
+.stage .num{position:absolute;right:20px;bottom:-10px;font-size:180px;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.5)}
+.crumbs{font-size:12px;color:var(--gray);letter-spacing:.08em;margin-bottom:20px}
+.crumbs a:hover{color:var(--white)}
+.pd h1{font-size:clamp(48px,5.5vw,92px);line-height:.88;margin:10px 0 16px}
+.tagsrow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.pricebox{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 24px}
+.pb{border:1px solid var(--line2);border-radius:18px;padding:16px 18px;cursor:pointer;transition:all .3s;text-align:left}
+.pb.on{border-color:var(--red);background:rgba(240,4,27,.08)}
+.pb span{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gray)}
+.pb b{display:block;font-family:"Bebas Neue";font-weight:400;font-size:46px;line-height:1;margin-top:6px}
+.pb s{font-size:14px;color:var(--gray)}
+.buyline{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.buyline .qty{height:52px}
+.buyline .qty button{width:44px;height:50px}
+.stock{display:flex;align-items:center;gap:8px;font-size:14px;margin:18px 0}
+.stock i{width:9px;height:9px;border-radius:50%;background:#22c55e}
+.stock.low i{background:#f59e0b}.stock.out i{background:var(--red)}
+.desc{border-top:1px solid var(--line);margin-top:30px;padding-top:24px;color:rgba(245,245,242,.82);font-size:16px;line-height:1.7}
+.specs{display:grid;grid-template-columns:auto 1fr;gap:10px 24px;margin-top:20px;font-size:14px}
+.specs dt{color:var(--gray);font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding-top:3px}
+.perks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:26px}
+.perks div{border:1px solid var(--line);border-radius:14px;padding:14px;font-size:12px;color:var(--gray)}
+.perks b{display:block;color:var(--white);font-weight:600;font-size:13px;margin-bottom:4px}
+@media (max-width:900px){.pd{grid-template-columns:1fr;gap:28px}.stage{position:relative;top:0}.perks{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="wrap" id="main"></main>
+<section class="wrap sec" style="padding-top:20px"><div class="sec-h"><h2 class="disp">También te puede<br><span class="red">interesar</span></h2></div><div class="rail" id="rel"></div></section>
+<div id="foot"></div>
+<script src="js/store.js"></script>
+<script>
+(async () => {
+  const { $, esc, fmt } = VK;
+  const C = await VK.load();
+  VK.mountChrome();
+  const slug = decodeURIComponent(location.hash.slice(1));
+  const p = C.bySlug.get(slug);
+  if (!p) { $('#main').innerHTML = `<section class="sec"><h1 class="disp" style="font-size:90px">Producto no encontrado</h1><p class="muted" style="margin:14px 0 24px">Puede que ya no esté disponible.</p><a class="cta big" href="index.html">Volver a la tienda</a></section>`; return; }
+  const cat = C.cat.get(p.category);
+  document.title = `${p.name} · Vulkron Supplements`;
+  document.documentElement.style.setProperty('--flav', VK.mix(cat?.color, '#0a0a0a', .6));
+  VK.tint(p.image).then(h => h && document.documentElement.style.setProperty('--flav', VK.mix(h, '#0a0a0a', .5)));
+  let qty = 1;
+  const render = () => {
+    const stockCls = p.stock <= 0 ? 'out' : p.stock <= 3 ? 'low' : '';
+    const d = +p.discount_pct || 0;
+    $('#main').innerHTML = `<div class="pd">
+      <div class="stage" id="stage">${VK.media(p, true)}<div class="num disp">${esc((p.presentation || '').split(' ')[0] || '')}</div></div>
+      <div>
+        <div class="crumbs"><a href="index.html">Inicio</a> / ${cat ? `<a href="categoria.html#${cat.slug}">${esc(cat.name)}</a> / ` : ''}${esc(p.subcategory)}</div>
+        <span class="lbl">${esc(p.brand)}</span>
+        <h1 class="disp">${esc(p.name)}</h1>
+        <div class="tagsrow">${p.best_seller ? '<span class="tag r">Top ventas</span>' : ''}${p.is_new ? '<span class="tag">Nuevo</span>' : ''}${d ? `<span class="tag r">−${d}% promoción</span>` : ''}${p.presentation ? `<span class="tag o">${esc(p.presentation)}</span>` : ''}</div>
+        ${VK.ask(p) ? `<div class="buyline"><a class="cta big" target="_blank" rel="noopener" href="${VK.waLink(`Hola Vulkron Supplements, ¿qué precio y disponibilidad tiene ${p.name}?`)}">Pedir precio por WhatsApp</a></div>` : `
+        <div class="pricebox">
+          <button class="pb ${VK.state.mode === 'publico' ? 'on' : ''}" data-m="publico"><span>Precio público</span><b>${fmt(VK.unit(p, 'publico'))}</b>${d ? `<s>${fmt(p.price_public)}</s>` : ''}</button>
+          <button class="pb ${VK.state.mode === 'socio' ? 'on' : ''}" data-m="socio"><span>${esc(C.settings.member_label)}</span><b class="red">${fmt(VK.unit(p, 'socio'))}</b>${d ? `<s>${fmt(p.price_member)}</s>` : ''}</button>
+        </div>
+        <div class="buyline">
+          <div class="qty"><button id="qm" aria-label="Menos">−</button><span id="qv">${qty}</span><button id="qp" aria-label="Más">+</button></div>
+          <button class="cta big" id="addBtn" ${p.stock <= 0 ? 'disabled' : ''}>${p.stock <= 0 ? 'Agotado' : 'Agregar · ' + fmt(VK.unit(p) * qty)}</button>
+          <a class="cta big ghost" target="_blank" rel="noopener" href="${VK.waLink(`Hola, tengo una pregunta sobre ${p.name}.`)}">Preguntar</a>
+        </div>`}
+        <div class="stock ${stockCls}"><i></i>${p.stock <= 0 ? 'Agotado por ahora — pregúntanos por WhatsApp' : p.stock <= 3 ? `Últimas ${p.stock} piezas` : `Disponible · ${p.stock} en existencia`}</div>
+        <div class="desc">${esc(p.description || 'Suplemento original y sellado.')}${p.flavors ? `<p style="margin-top:12px"><b style="font-weight:600">Sabores:</b> ${esc(p.flavors)}</p>` : ''}
+          <dl class="specs"><dt>Marca</dt><dd>${esc(p.brand)}</dd><dt>Categoría</dt><dd>${esc(cat?.name || '')} · ${esc(p.subcategory)}</dd>${p.presentation ? `<dt>Presentación</dt><dd>${esc(p.presentation)}</dd>` : ''}</dl></div>
+        <div class="perks"><div><b>Original y sellado</b>Producto de distribuidor autorizado.</div><div><b>Domicilio</b>${C.settings.free_delivery_min ? 'Gratis desde ' + fmt(C.settings.free_delivery_min) : 'Entrega en la ciudad'}</div><div><b>Recoge en el gym</b>${esc(C.settings.pickup_place)}, sin costo.</div></div>
+      </div></div>`;
+    if (!VK.ask(p)) {
+      $('#qm').onclick = () => { qty = Math.max(1, qty - 1); render(); };
+      $('#qp').onclick = () => { qty = Math.min(Math.max(1, p.stock), qty + 1); render(); };
+      $('#addBtn').onclick = e => { if (VK.add(p.id, qty, $('#stage .mediabox'))) setTimeout(VK.openCart, 700); };
+    }
+    document.querySelectorAll('.pb').forEach(b => b.onclick = () => VK.setMode(b.dataset.m));
+    const st = $('#stage');
+    st.onpointermove = e => { const r = st.getBoundingClientRect(); st.querySelector('.mediabox').style.transform = `perspective(900px) rotateY(${((e.clientX - r.left) / r.width - .5) * 16}deg) rotateX(${-((e.clientY - r.top) / r.height - .5) * 12}deg)`; };
+    st.onpointerleave = () => st.querySelector('.mediabox').style.transform = '';
+  };
+  addEventListener('hashchange', () => location.reload());
+  render();
+  document.addEventListener('vk:mode', () => { render(); renderRel(); });
+  const renderRel = () => {
+    const rel = C.products.filter(x => x.category === p.category && x.id !== p.id).sort((a, b) => (b.subcategory === p.subcategory) - (a.subcategory === p.subcategory) || (!!b.image - !!a.image) || b.best_seller - a.best_seller).slice(0, 10);
+    $('#rel').innerHTML = rel.map(VK.card).join('');
+  };
+  renderRel();
+})();
+</script>
+</body>
+</html>
